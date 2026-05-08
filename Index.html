@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaurya — Daily Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #FF0000;
+  --red-dim: #CC0000;
+  --bg: #0a0a0a;
+  --s1: #141414;
+  --s2: #1c1c1c;
+  --s3: #242424;
+  --border: #2e2e2e;
+  --text: #f0f0f0;
+  --muted: #666;
+  --muted2: #444;
+  --green: #2DC653;
+  --yellow: #FFB703;
+  --white: #ffffff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 32px 24px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.header-left h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  letter-spacing: 3px;
+  line-height: 1;
+  color: var(--white);
+}
+
+.header-left h1 span { color: var(--red); }
+
+.header-left p {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.day-badge {
+  text-align: right;
+}
+
+.day-badge .day-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  line-height: 1;
+  color: var(--red);
+}
+
+.day-badge .day-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ── PATTERN QUOTE ── */
+.pattern-quote {
+  margin: 0 24px;
+  padding: 14px 18px;
+  background: var(--s1);
+  border-left: 3px solid var(--red);
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  letter-spacing: 0.3px;
+}
+
+.pattern-quote span { color: var(--red); font-style: normal; font-weight: 600; }
+
+/* ── MAIN GRID ── */
+.main { padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 3px;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* ── HABITS ── */
+.habits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.habit:hover { background: var(--s2); }
+
+.habit.done { border-color: var(--green); background: rgba(45,198,83,0.06); }
+
+.habit-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--muted2);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.habit.done .habit-dot { background: var(--green); border-color: var(--green); }
+
+.habit-label { font-size: 13px; color: var(--muted); transition: color 0.2s; }
+.habit.done .habit-label { color: var(--text); }
+
+/* ── TOPIC SELECTOR ── */
+.topic-select {
+  width: 100%;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  padding: 14px 16px;
+  border-radius: 4px;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.topic-select:focus { border-color: var(--red); }
+
+/* ── LEARNING BLOCK ── */
+.block-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.block-card-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.block-card-title {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 2px;
+  font-size: 16px;
+  color: var(--red);
+}
+
+.status-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.status-btn {
+  padding: 6px 14px;
+  border-radius: 2px;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+
+.status-btn.done-btn.active { background: var(--green); border-color: var(--green); color: #000; }
+.status-btn.skip-btn.active { background: var(--yellow); border-color: var(--yellow); color: #000; }
+
+.block-card-body { padding: 20px; }
+
+.time-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.time-input-row label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+.time-input {
+  width: 70px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  outline: none;
+  text-align: center;
+}
+
+.time-input:focus { border-color: var(--red); }
+
+.notes-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+
+.notes-input:focus { border-color: var(--red); }
+.notes-input::placeholder { color: var(--muted2); }
+
+/* ── APPLY METRICS ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.metric-item { display: flex; flex-direction: column; gap: 6px; }
+
+.metric-label { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
+
+.metric-input {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-radius: 4px;
+  outline: none;
+  width: 100%;
+  text-align: center;
+}
+
+.metric-input:focus { border-color: var(--red); }
+
+.best-work-input {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  outline: none;
+  resize: vertical;
+  min-height: 60px;
+}
+
+.best-work-input:focus { border-color: var(--red); }
+.best-work-input::placeholder { color: var(--muted2); }
+
+/* ── SAVE BUTTON ── */
+.save-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--red);
+  border: none;
+  color: var(--white);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.save-btn:hover { background: var(--red-dim); }
+
+.save-btn:active { transform: scale(0.99); }
+
+/* ── STREAK CARDS ── */
+.streak-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.streak-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+  text-align: center;
+}
+
+.streak-card .streak-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--red);
+}
+
+.streak-card .streak-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ── CALENDAR ── */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  cursor: default;
+  position: relative;
+  transition: transform 0.15s;
+}
+
+.cal-day:hover { transform: scale(1.2); z-index: 1; }
+
+.cal-day.green { background: var(--green); border-color: var(--green); }
+.cal-day.yellow { background: var(--yellow); border-color: var(--yellow); }
+.cal-day.red { background: var(--red); border-color: var(--red); }
+.cal-day.today { outline: 2px solid var(--white); outline-offset: 1px; }
+.cal-day.future { opacity: 0.3; }
+
+.cal-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+}
+
+/* ── WEEKLY SUMMARY ── */
+.week-summary {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.week-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.week-stat { text-align: center; }
+.week-stat .wnum { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: var(--red); line-height: 1; }
+.week-stat .wlabel { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+/* ── PAST LOGS ── */
+.log-entry {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 8px;
+}
+
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.log-day { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--red); }
+.log-topic { font-size: 12px; color: var(--muted); }
+.log-status { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.log-status.full { color: var(--green); }
+.log-status.partial { color: var(--yellow); }
+.log-status.missed { color: var(--red); }
+
+.log-metrics {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.log-metric { font-size: 11px; color: var(--muted); }
+.log-metric strong { color: var(--text); }
+
+/* ── TABS ── */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  padding: 14px 16px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tab.active { color: var(--red); border-bottom-color: var(--red); }
+.tab:hover { color: var(--text); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--green);
+  color: #000;
+  padding: 12px 24px;
+  border-radius: 4px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  transition: transform 0.3s ease;
+  z-index: 100;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  .habits-grid { grid-template-columns: 1fr; }
+  .streak-row { grid-template-columns: repeat(3, 1fr); }
+  .week-row { grid-template-columns: repeat(2, 1fr); }
+  .metrics-grid { grid-template-columns: 1fr; }
+  .calendar-grid { grid-template-columns: repeat(7, 1fr); }
+  .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .day-badge { text-align: left; }
+}
+
+/* ── OUTREACH ── */
+.dm-counter-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--red);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.dm-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.dm-count-display {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--red);
+}
+
+.dm-count-display span {
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.dm-streak-badge {
+  text-align: right;
+}
+
+.dm-streak-badge .dsnum {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  color: var(--green);
+  line-height: 1;
+}
+
+.dm-streak-badge .dslabel {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.dm-progress-wrap {
+  background: var(--s3);
+  border-radius: 2px;
+  height: 6px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.dm-progress-bar {
+  height: 100%;
+  background: var(--red);
+  transition: width 0.4s ease;
+  border-radius: 2px;
+}
+
+.dm-progress-bar.hit { background: var(--green); }
+
+.log-dm-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--red);
+  border: none;
+  color: var(--white);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.log-dm-btn:hover { background: var(--red-dim); }
+
+.dm-timestamps {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dm-timestamp {
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--s2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+
+/* Conversion Stats */
+.conv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.conv-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: center;
+}
+
+.conv-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px;
+  color: var(--red);
+  line-height: 1;
+}
+
+.conv-label {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* Outreach Log */
+.new-entry-form {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.or-input, .or-select {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  outline: none;
+  width: 100%;
+}
+
+.or-input:focus, .or-select:focus { border-color: var(--red); }
+.or-input::placeholder { color: var(--muted2); }
+
+.add-entry-btn {
+  padding: 12px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.add-entry-btn:hover { border-color: var(--red); color: var(--red); }
+
+.outreach-entry {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  transition: border-color 0.2s;
+}
+
+.outreach-entry.status-sent { border-left: 3px solid var(--muted2); }
+.outreach-entry.status-opened { border-left: 3px solid var(--yellow); }
+.outreach-entry.status-replied { border-left: 3px solid var(--yellow); }
+.outreach-entry.status-call { border-left: 3px solid #7B2FBE; }
+.outreach-entry.status-closed { border-left: 3px solid var(--green); }
+.outreach-entry.status-dead { border-left: 3px solid var(--red); }
+
+.entry-left { flex: 1; min-width: 0; }
+.entry-handle { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.entry-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.status-pill {
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.pill-sent { background: var(--s3); color: var(--muted); }
+.pill-opened { background: rgba(255,183,3,0.15); color: var(--yellow); }
+.pill-replied { background: rgba(255,183,3,0.25); color: var(--yellow); }
+.pill-call { background: rgba(123,47,190,0.2); color: #A855F7; }
+.pill-closed { background: rgba(45,198,83,0.15); color: var(--green); }
+.pill-dead { background: rgba(230,57,70,0.15); color: var(--red); }
+
+.del-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted2);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.del-btn:hover { color: var(--red); }
+
+/* Templates */
+.template-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.template-header {
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.template-header:hover { background: var(--s2); }
+.template-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+.template-chevron { color: var(--muted); font-size: 16px; transition: transform 0.3s; }
+.template-card.open .template-chevron { transform: rotate(180deg); }
+
+.template-body {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 16px;
+}
+
+.template-card.open .template-body { display: block; }
+
+.template-textarea {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  outline: none;
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.template-textarea:focus { border-color: var(--red); }
+
+.copy-btn {
+  padding: 8px 16px;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.copy-btn:hover { border-color: var(--green); color: var(--green); }
+
+/* Rules block */
+.rules-block {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.rule-item {
+  display: flex;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+
+.rule-item:last-child { border-bottom: none; }
+
+.rule-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--red);
+  min-width: 24px;
+  line-height: 1.2;
+}
+
+.rule-text { font-size: 13px; color: var(--muted); line-height: 1.5; padding-top: 2px; }
+.rule-text strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>SHAURYA<br><span>TRACKER</span></h1>
+    <p id="dateDisplay">Loading...</p>
+  </div>
+  <div class="day-badge">
+    <div class="day-num" id="dayNum">—</div>
+    <div class="day-label">Days Since Start</div>
+  </div>
+</div>
+
+<div class="pattern-quote" id="patternQuote">Loading...</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('today')">TODAY</div>
+  <div class="tab" onclick="switchTab('calendar')">CALENDAR</div>
+  <div class="tab" onclick="switchTab('history')">HISTORY</div>
+  <div class="tab" onclick="switchTab('outreach')">CLIENT ACQ</div>
+</div>
+
+<!-- TODAY TAB -->
+<div class="tab-content active" id="tab-today">
+  <div class="main">
+
+    <!-- STREAKS -->
+    <div>
+      <div class="section-title">Streaks</div>
+      <div class="streak-row">
+        <div class="streak-card">
+          <div class="streak-num" id="currentStreak">0</div>
+          <div class="streak-label">Current Streak</div>
+        </div>
+        <div class="streak-card">
+          <div class="streak-num" id="bestStreak">0</div>
+          <div class="streak-label">Best Streak</div>
+        </div>
+        <div class="streak-card">
+          <div class="streak-num" id="totalDays">0</div>
+          <div class="streak-label">Days Logged</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HABITS -->
+    <div>
+      <div class="section-title">Daily Non-Negotiables</div>
+      <div class="habits-grid" id="habitsGrid">
+        <div class="habit" onclick="toggleHabit(this)" data-key="marketing4hr">
+          <div class="habit-dot"></div>
+          <div class="habit-label">4hr Marketing Block</div>
+        </div>
+        <div class="habit" onclick="toggleHabit(this)" data-key="aiSlot">
+          <div class="habit-dot"></div>
+          <div class="habit-label">AI Slot — 1hr</div>
+        </div>
+        <div class="habit" onclick="toggleHabit(this)" data-key="commSlot">
+          <div class="habit-dot"></div>
+          <div class="habit-label">Comms Slot — 1hr</div>
+        </div>
+        <div class="habit" onclick="toggleHabit(this)" data-key="appliedSameDay">
+          <div class="habit-dot"></div>
+          <div class="habit-label">Applied Same Day</div>
+        </div>
+        <div class="habit" onclick="toggleHabit(this)" data-key="phoneAway">
+          <div class="habit-dot"></div>
+          <div class="habit-label">Phone Away During Work</div>
+        </div>
+        <div class="habit" onclick="toggleHabit(this)" data-key="gym">
+          <div class="habit-dot"></div>
+          <div class="habit-label">Gym Done</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOPIC SELECTOR -->
+    <div>
+      <div class="section-title">Today's Topic</div>
+      <select class="topic-select" id="topicSelect" onchange="updateMetrics()">
+        <option value="">— Select Today's Topic —</option>
+        <optgroup label="Consumer Psychology">
+          <option value="cp_why">Why People Buy</option>
+          <option value="cp_cialdini">Cialdini's 6 Principles</option>
+          <option value="cp_emotional">Emotional vs Logical Buying</option>
+          <option value="cp_awareness">Awareness Levels</option>
+          <option value="cp_tribal">Tribal Psychology</option>
+          <option value="cp_attention">Attention & Pattern Interrupts</option>
+        </optgroup>
+        <optgroup label="Content Strategy">
+          <option value="cs_audience">Audience Research</option>
+          <option value="cs_pillars">Content Pillars</option>
+          <option value="cs_voice">Brand Voice</option>
+          <option value="cs_competitor">Competitor Analysis</option>
+          <option value="cs_calendar">Content Calendar</option>
+          <option value="cs_platform">Platform Strategy</option>
+          <option value="cs_goals">Content Goals</option>
+        </optgroup>
+        <optgroup label="Copywriting">
+          <option value="cw_hooks">Hook Writing</option>
+          <option value="cw_aida">AIDA Framework</option>
+          <option value="cw_pas">PAS Framework</option>
+          <option value="cw_cta">CTA Writing</option>
+          <option value="cw_adcopy">Ad Copywriting</option>
+          <option value="cw_caption">Caption Writing</option>
+          <option value="cw_reelscript">Short Form Video Scripting</option>
+          <option value="cw_story">Storytelling</option>
+          <option value="cw_headline">Headline Writing</option>
+          <option value="cw_swipe">Swipe File Building</option>
+        </optgroup>
+        <optgroup label="Graphic Design">
+          <option value="gd_canva">Canva Basics</option>
+          <option value="gd_brandkit">Brand Kit Creation</option>
+          <option value="gd_color">Color Theory</option>
+          <option value="gd_type">Typography</option>
+          <option value="gd_layout">Layout & Composition</option>
+          <option value="gd_feed">Feed Aesthetics</option>
+          <option value="gd_adcreative">Ad Creative Design</option>
+          <option value="gd_story">Story & Reel Cover Design</option>
+        </optgroup>
+        <optgroup label="Video Editing">
+          <option value="ve_capcut">CapCut Basics</option>
+          <option value="ve_structure">Reel Structure & Flow</option>
+          <option value="ve_text">Text & Captions</option>
+          <option value="ve_transitions">Transitions</option>
+          <option value="ve_audio">Audio & Music</option>
+          <option value="ve_color">Color Grading & Filters</option>
+        </optgroup>
+        <optgroup label="Meta Ads">
+          <option value="ma_setup">Meta Business Manager Setup</option>
+          <option value="ma_structure">Campaign Structure</option>
+          <option value="ma_objectives">Campaign Objectives</option>
+          <option value="ma_targeting">Audience Targeting</option>
+          <option value="ma_formats">Ad Formats & Creatives</option>
+          <option value="ma_copy">Ad Copywriting for Ads</option>
+          <option value="ma_budget">Budget & Bidding</option>
+          <option value="ma_metrics">Reading Metrics</option>
+          <option value="ma_optimise">Optimisation & Testing</option>
+          <option value="ma_pixel">Meta Pixel</option>
+        </optgroup>
+        <optgroup label="Analytics & Reporting">
+          <option value="ar_insights">Instagram Insights</option>
+          <option value="ar_metaanalytics">Meta Ads Analytics</option>
+          <option value="ar_interpret">Interpreting Data</option>
+          <option value="ar_report">Client Reporting</option>
+        </optgroup>
+        <optgroup label="Client Acquisition">
+          <option value="ca_prospect">Prospecting</option>
+          <option value="ca_dms">Cold DM Writing</option>
+          <option value="ca_calls">Cold Calling</option>
+          <option value="ca_pitch">Pitch Construction</option>
+          <option value="ca_objections">Objection Handling</option>
+          <option value="ca_close">Closing</option>
+          <option value="ca_followup">Follow Up</option>
+          <option value="ca_portfolio">Portfolio Presentation</option>
+          <option value="ca_pricing">Pricing & Packaging</option>
+          <option value="ca_discovery">Discovery Call</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- LEARNING BLOCK -->
+    <div class="block-card">
+      <div class="block-card-header">
+        <div class="block-card-title">LEARNING BLOCK</div>
+        <div class="status-toggle">
+          <button class="status-btn done-btn" id="learnDoneBtn" onclick="setStatus('learn','done')">DONE</button>
+          <button class="status-btn skip-btn" id="learnSkipBtn" onclick="setStatus('learn','skip')">SKIPPED</button>
+        </div>
+      </div>
+      <div class="block-card-body">
+        <div class="time-input-row">
+          <label>Minutes Spent</label>
+          <input type="number" class="time-input" id="learnTime" placeholder="90" min="0" max="300">
+        </div>
+        <textarea class="notes-input" id="learnNotes" placeholder="What did you actually understand today? Key insight that clicked? Write it in your own words — not a summary, YOUR understanding."></textarea>
+      </div>
+    </div>
+
+    <!-- APPLY BLOCK -->
+    <div class="block-card">
+      <div class="block-card-header">
+        <div class="block-card-title">APPLY BLOCK</div>
+        <div class="status-toggle">
+          <button class="status-btn done-btn" id="applyDoneBtn" onclick="setStatus('apply','done')">DONE</button>
+          <button class="status-btn skip-btn" id="applySkipBtn" onclick="setStatus('apply','skip')">SKIPPED</button>
+        </div>
+      </div>
+      <div class="block-card-body">
+        <div class="time-input-row">
+          <label>Minutes Spent</label>
+          <input type="number" class="time-input" id="applyTime" placeholder="60" min="0" max="300">
+        </div>
+        <div class="metrics-grid" id="metricsGrid">
+          <div class="metric-item" style="grid-column:1/-1">
+            <div class="metric-label">Select a topic above to see apply metrics</div>
+          </div>
+        </div>
+        <div style="margin-bottom:12px">
+          <div class="metric-label" style="margin-bottom:6px">Best work from today (paste it here)</div>
+          <textarea class="best-work-input" id="bestWork" placeholder="Your best hook, caption, ad copy, analysis — whatever you produced today that you're most proud of."></textarea>
+        </div>
+        <textarea class="notes-input" id="applyNotes" placeholder="How did the apply session go? What was hard? What came naturally? What do you want to do differently tomorrow?"></textarea>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveDay()">SAVE TODAY'S LOG</button>
+
+  </div>
+</div>
+
+<!-- CALENDAR TAB -->
+<div class="tab-content" id="tab-calendar">
+  <div class="main">
+    <div>
+      <div class="section-title">60 Day Journey — May 11 to July 10</div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="cal-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Full Day</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Partial</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Missed</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--s2); border:1px solid var(--border)"></div>Not Yet</div>
+      </div>
+    </div>
+
+    <div class="week-summary">
+      <div class="section-title">This Week</div>
+      <div class="week-row">
+        <div class="week-stat">
+          <div class="wnum" id="weekFull">0</div>
+          <div class="wlabel">Full Days</div>
+        </div>
+        <div class="week-stat">
+          <div class="wnum" id="weekPartial">0</div>
+          <div class="wlabel">Partial</div>
+        </div>
+        <div class="week-stat">
+          <div class="wnum" id="weekMissed">0</div>
+          <div class="wlabel">Missed</div>
+        </div>
+        <div class="week-stat">
+          <div class="wnum" id="weekScore">0%</div>
+          <div class="wlabel">Score</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY TAB -->
+<div class="tab-content" id="tab-history">
+  <div class="main">
+    <div class="section-title">Past Logs</div>
+    <div id="historyList">
+      <div style="color:var(--muted); font-size:13px; padding:20px 0">No logs yet. Start on May 11th.</div>
+    </div>
+  </div>
+</div>
+
+<!-- OUTREACH TAB -->
+<div class="tab-content" id="tab-outreach">
+  <div class="main">
+
+    <!-- SECTION HEADER -->
+    <div style="border-left:3px solid var(--red); padding-left:14px">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:3px; color:var(--white)">COLD OUTREACH.</div>
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:3px; color:var(--red)">EVERY DAY.</div>
+    </div>
+
+    <!-- DAILY DM COUNTER -->
+    <div>
+      <div class="section-title">Daily DM Counter</div>
+      <div class="dm-counter-card">
+        <div class="dm-top-row">
+          <div style="display:flex;align-items:center;gap:12px">
+          <div class="dm-count-display" id="dmCountDisplay">0 <span>/ <span id="dmGoalDisplay">5</span> today</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Daily Goal</div>
+            <input type="number" id="dmGoalInput" value="5" min="1" max="99" style="width:56px;background:var(--s2);border:1px solid var(--border);color:var(--text);font-family:'Syne',sans-serif;font-size:16px;font-weight:700;padding:6px 10px;border-radius:4px;outline:none;text-align:center;" oninput="updateDmGoal()" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--border)'">
+          </div>
+        </div>
+          <div class="dm-streak-badge">
+            <div class="dsnum" id="dmStreakNum">0</div>
+            <div class="dslabel">Day Streak</div>
+          </div>
+        </div>
+        <div class="dm-progress-wrap">
+          <div class="dm-progress-bar" id="dmProgressBar" style="width:0%"></div>
+        </div>
+        <button class="log-dm-btn" onclick="logDM()">+ LOG DM SENT</button>
+        <div class="dm-timestamps" id="dmTimestamps"></div>
+        <button onclick="removeLastDM()" style="margin-top:8px;width:100%;padding:10px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;cursor:pointer;border-radius:4px;transition:all 0.2s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">− REMOVE LAST DM</button>
+      </div>
+    </div>
+
+    <!-- CONVERSION STATS -->
+    <div>
+      <div class="section-title">Conversion Stats</div>
+      <div class="conv-grid">
+        <div class="conv-card">
+          <div class="conv-num" id="statTotal">0</div>
+          <div class="conv-label">Total Sent</div>
+        </div>
+        <div class="conv-card">
+          <div class="conv-num" id="statReplies">0</div>
+          <div class="conv-label">Replies</div>
+        </div>
+        <div class="conv-card">
+          <div class="conv-num" id="statReplyRate">0%</div>
+          <div class="conv-label">Reply Rate</div>
+        </div>
+        <div class="conv-card">
+          <div class="conv-num" id="statCalls">0</div>
+          <div class="conv-label">Calls Booked</div>
+        </div>
+        <div class="conv-card">
+          <div class="conv-num" id="statClosed">0</div>
+          <div class="conv-label">Closed</div>
+        </div>
+        <div class="conv-card">
+          <div class="conv-num" id="statConvRate">0%</div>
+          <div class="conv-label">Close Rate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW ENTRY FORM -->
+    <div>
+      <div class="section-title">Outreach Log</div>
+      <div class="new-entry-form">
+        <div class="form-row">
+          <input type="text" class="or-input" id="orHandle" placeholder="Handle / Name / Business">
+          <select class="or-select" id="orPlatform">
+            <option value="Instagram">Instagram</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Email">Email</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <button class="add-entry-btn" onclick="addOutreachEntry()">+ ADD ENTRY</button>
+      </div>
+    </div>
+
+    <!-- OUTREACH LIST -->
+    <div id="outreachList">
+      <div style="color:var(--muted); font-size:13px; padding:12px 0">No entries yet. Start logging your outreach.</div>
+    </div>
+
+    <!-- MESSAGE TEMPLATES -->
+    <div>
+      <div class="section-title">Message Templates</div>
+
+      <div class="template-card" id="tpl1">
+        <div class="template-header" onclick="toggleTemplate('tpl1')">
+          <div class="template-title">First Outreach DM</div>
+          <div class="template-chevron">▾</div>
+        </div>
+        <div class="template-body">
+          <textarea class="template-textarea" id="tpl1_text">Hey [Name], noticed your [specific post/reel] — the [specific detail] was genuinely good.
+
+One thing I noticed though — your captions aren't converting the attention you're getting. People are watching but not acting.
+
+I work with local [businesses like yours] on content + ads. Would it be cool if I put together a quick breakdown of what I'd fix — no charge?</textarea>
+          <button class="copy-btn" onclick="copyTemplate('tpl1_text')">COPY</button>
+        </div>
+      </div>
+
+      <div class="template-card" id="tpl2">
+        <div class="template-header" onclick="toggleTemplate('tpl2')">
+          <div class="template-title">Follow Up — No Reply</div>
+          <div class="template-chevron">▾</div>
+        </div>
+        <div class="template-body">
+          <textarea class="template-textarea" id="tpl2_text">Hey [Name], just following up on my last message.
+
+Saw your recent [post/story] — you're clearly putting in effort. I had one specific idea for your [product/service] that could get more people through the door.
+
+Worth a 10 minute call this week?</textarea>
+          <button class="copy-btn" onclick="copyTemplate('tpl2_text')">COPY</button>
+        </div>
+      </div>
+
+      <div class="template-card" id="tpl3">
+        <div class="template-header" onclick="toggleTemplate('tpl3')">
+          <div class="template-title">Follow Up — After Reply</div>
+          <div class="template-chevron">▾</div>
+        </div>
+        <div class="template-body">
+          <textarea class="template-textarea" id="tpl3_text">Thanks for replying! 
+
+Here's what I had in mind — [specific idea for their business]. 
+
+I've done similar work for [reference if available]. Would take about 10 minutes to walk you through it — are you free [day] or [day] this week?</textarea>
+          <button class="copy-btn" onclick="copyTemplate('tpl3_text')">COPY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE RULES -->
+    <div>
+      <div class="section-title">The Rules</div>
+      <div class="rules-block">
+        <div class="rule-item">
+          <div class="rule-num">1</div>
+          <div class="rule-text"><strong>5 DMs minimum daily.</strong> Non negotiable. No exceptions. No "I'll do extra tomorrow."</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">2</div>
+          <div class="rule-text"><strong>Reference their content specifically.</strong> Mention a real post, a real detail. Copy paste DMs get ignored forever.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">3</div>
+          <div class="rule-text"><strong>Name one problem.</strong> One specific thing you noticed that's costing them customers.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">4</div>
+          <div class="rule-text"><strong>Offer one fix.</strong> Not a service menu. One specific thing you'd do for them.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">5</div>
+          <div class="rule-text"><strong>No pitch in the first message.</strong> First message = start a conversation. Pitch comes after they reply.</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">6</div>
+          <div class="rule-text"><strong>Follow up once after 3 days.</strong> New angle. New value. Not "just checking in."</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-num">7</div>
+          <div class="rule-text"><strong>Track everything.</strong> Iterate your message every 10 DMs. If reply rate is below 10% — rewrite the template.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">DAY SAVED</div>
+
+<script>
+const START_DATE = new Date('2026-05-11');
+const STORAGE_KEY = 'shaurya_tracker_v2';
+const PATTERNS = [
+  '<span>Your pattern:</span> Planning instead of doing. This session is doing.',
+  '<span>Watch yourself:</span> Don\'t consume this session. Produce something.',
+  '<span>Remember:</span> Confidence comes after the action. Not before.',
+  '<span>Your pattern:</span> Losing confidence mid-task. Push through anyway.',
+  '<span>Today\'s rule:</span> Apply same day or it didn\'t happen.',
+  '<span>Watch yourself:</span> Phone in another room. Not silent. Another room.',
+  '<span>Your pattern:</span> Avoiding when things feel big. Start small. Start now.',
+  '<span>Remember:</span> A bad morning doesn\'t give you permission for a bad afternoon.',
+  '<span>Today\'s rule:</span> One concept in. One thing practiced. Next concept.',
+  '<span>Watch yourself:</span> Are you learning or are you feeling productive?'
+];
+
+const METRICS = {
+  cp_why: [['Ads Analyzed','ads_analyzed'],['Emotional Drivers Spotted','drivers_spotted'],['Notes Written (yes=1)','notes_written']],
+  cp_cialdini: [['Principles Identified in Ads','principles_spotted'],['Ads Analyzed','ads_analyzed']],
+  cp_emotional: [['Examples Found','examples_found'],['Brands Analyzed','brands_analyzed']],
+  cp_awareness: [['Awareness Levels Mapped','levels_mapped'],['Businesses Analyzed','biz_analyzed']],
+  cp_tribal: [['Tribal Examples Found','tribal_found'],['Brands Analyzed','brands_analyzed']],
+  cp_attention: [['Pattern Interrupts Spotted','interrupts_spotted'],['Reels Analyzed','reels_analyzed']],
+  cs_audience: [['Audiences Built','audiences_built'],['Businesses Analyzed','biz_analyzed']],
+  cs_pillars: [['Pillar Plans Created','pillars_created'],['Brands Mapped','brands_mapped']],
+  cs_voice: [['Brand Voices Defined','voices_defined'],['Brands Analyzed','brands_analyzed']],
+  cs_competitor: [['Competitors Analyzed','competitors_analyzed'],['Gaps Identified','gaps_found']],
+  cs_calendar: [['Calendar Days Planned','days_planned'],['Businesses Planned For','biz_planned']],
+  cs_platform: [['Accounts Studied','accounts_studied'],['Posting Times Noted','times_noted']],
+  cs_goals: [['Content Pieces Mapped to Goals','pieces_mapped'],['Businesses Analyzed','biz_analyzed']],
+  cw_hooks: [['Hooks Analyzed','hooks_analyzed'],['Hooks Written','hooks_written'],['Hook Types Tried','types_tried']],
+  cw_aida: [['Captions Written (AIDA)','aida_written'],['Brands Mapped to AIDA','brands_mapped']],
+  cw_pas: [['Captions Written (PAS)','pas_written'],['Problems Identified','problems_found']],
+  cw_cta: [['CTAs Written','ctas_written'],['CTA Types Practiced','types_practiced']],
+  cw_adcopy: [['Ad Copies Written','copies_written'],['Ads Analyzed','ads_analyzed']],
+  cw_caption: [['Captions Written','captions_written'],['Captions Rewritten','rewrites_done']],
+  cw_reelscript: [['Scripts Written','scripts_written'],['Reels Analyzed','reels_analyzed']],
+  cw_story: [['Stories Written','stories_written'],['Brand Stories Analyzed','brands_analyzed']],
+  cw_headline: [['Headlines Written','headlines_written'],['Headlines Analyzed','headlines_analyzed']],
+  cw_swipe: [['Examples Saved','examples_saved'],['Examples Analyzed','examples_analyzed']],
+  gd_canva: [['Designs Created','designs_created'],['Templates Customized','templates_done']],
+  gd_brandkit: [['Brand Kits Created','kits_created'],['Brands Researched','brands_researched']],
+  gd_color: [['Color Palettes Created','palettes_created'],['Brands Analyzed for Color','brands_analyzed']],
+  gd_type: [['Font Combos Tried','combos_tried'],['Designs With Typography Focus','designs_done']],
+  gd_layout: [['Layouts Practiced','layouts_done'],['Compositions Tried','compositions_tried']],
+  gd_feed: [['Instagram Feeds Analyzed','feeds_analyzed'],['Mock Feed Posts Planned','posts_planned']],
+  gd_adcreative: [['Ad Creatives Designed','creatives_designed'],['Ad Creatives Analyzed','creatives_analyzed']],
+  gd_story: [['Story Designs Created','stories_created'],['Reel Covers Designed','covers_designed']],
+  ve_capcut: [['Videos Edited','videos_edited'],['Features Practiced','features_practiced']],
+  ve_structure: [['Reels Analyzed','reels_analyzed'],['Structures Mapped','structures_mapped']],
+  ve_text: [['Reels With Text Created','reels_created'],['Text Styles Tried','styles_tried']],
+  ve_transitions: [['Transition Types Practiced','transitions_practiced'],['Videos With Transitions','videos_done']],
+  ve_audio: [['Trending Audios Saved','audios_saved'],['Videos With Audio Sync','sync_done']],
+  ve_color: [['Videos Color Graded','videos_graded'],['Looks Created','looks_created']],
+  ma_setup: [['Accounts Explored','accounts_explored'],['Settings Configured','settings_done']],
+  ma_structure: [['Mock Campaigns Planned','campaigns_planned'],['Structures Mapped','structures_mapped']],
+  ma_objectives: [['Objectives Mapped to Businesses','objectives_mapped'],['Scenarios Planned','scenarios_planned']],
+  ma_targeting: [['Mock Audiences Built','audiences_built'],['Targeting Strategies Planned','strategies_planned']],
+  ma_formats: [['Ad Formats Analyzed','formats_analyzed'],['Mock Creatives Planned','creatives_planned']],
+  ma_copy: [['Ad Copies Written','copies_written'],['Primary Texts Written','primary_written']],
+  ma_budget: [['Budget Plans Created','budgets_planned'],['Scenarios Calculated','scenarios_calc']],
+  ma_metrics: [['Campaigns Metrics Analyzed','campaigns_analyzed'],['Metrics Correctly Identified','metrics_id']],
+  ma_optimise: [['A/B Test Plans Created','ab_plans'],['Optimization Decisions Made','decisions_made']],
+  ma_pixel: [['Pixel Setups Practiced','setups_done'],['Retargeting Plans Made','retargeting_plans']],
+  ar_insights: [['Accounts Analyzed','accounts_analyzed'],['Reports Created','reports_created']],
+  ar_metaanalytics: [['Campaign Reports Analyzed','reports_analyzed'],['Metrics Interpreted','metrics_interpreted']],
+  ar_interpret: [['Data Decisions Made','decisions_made'],['Patterns Identified','patterns_found']],
+  ar_report: [['Mock Reports Created','reports_created'],['Client Summaries Written','summaries_written']],
+  ca_prospect: [['Businesses Identified','biz_identified'],['Businesses Qualified','biz_qualified']],
+  ca_dms: [['DM Templates Written','templates_written'],['DMs Sent','dms_sent']],
+  ca_calls: [['Scripts Written','scripts_written'],['Mock Calls Practiced','calls_practiced']],
+  ca_pitch: [['Pitches Written','pitches_written'],['Pitches Practiced','pitches_practiced']],
+  ca_objections: [['Objections Mapped','objections_mapped'],['Responses Written','responses_written']],
+  ca_close: [['Closing Scripts Written','scripts_written'],['Closes Practiced','closes_practiced']],
+  ca_followup: [['Follow Up Sequences Written','sequences_written'],['Follow Ups Sent','followups_sent']],
+  ca_portfolio: [['Portfolio Pieces Created','pieces_created'],['Case Studies Written','cases_written']],
+  ca_pricing: [['Packages Defined','packages_defined'],['Pricing Conversations Practiced','convos_practiced']],
+  ca_discovery: [['Call Scripts Written','scripts_written'],['Discovery Calls Practiced','calls_practiced']]
+};
+
+// State
+let todayState = { habits:{}, learnStatus:'', applyStatus:'', learnTime:'', applyTime:'', learnNotes:'', applyNotes:'', bestWork:'', metrics:{}, topic:'' };
+let allLogs = {};
+
+function getDateKey(date) {
+  return date.toISOString().split('T')[0];
+}
+
+function getTodayKey() {
+  return getDateKey(new Date());
+}
+
+function getDayNumber() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const start = new Date(START_DATE);
+  start.setHours(0,0,0,0);
+  const diff = Math.floor((today - start) / 86400000) + 1;
+  return diff > 0 ? diff : 0;
+}
+
+function load() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const data = JSON.parse(saved);
+    allLogs = data.logs || {};
+    const todayKey = getTodayKey();
+    if (allLogs[todayKey]) {
+      todayState = allLogs[todayKey];
+      restoreToday();
+    }
+  }
+}
+
+function save() {
+  const todayKey = getTodayKey();
+  allLogs[todayKey] = { ...todayState };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ logs: allLogs }));
+}
+
+function saveDay() {
+  // Collect current metrics
+  const topic = document.getElementById('topicSelect').value;
+  todayState.topic = topic;
+  todayState.learnTime = document.getElementById('learnTime').value;
+  todayState.applyTime = document.getElementById('applyTime').value;
+  todayState.learnNotes = document.getElementById('learnNotes').value;
+  todayState.applyNotes = document.getElementById('applyNotes').value;
+  todayState.bestWork = document.getElementById('bestWork').value;
+
+  if (topic && METRICS[topic]) {
+    METRICS[topic].forEach(([label, key]) => {
+      const el = document.getElementById('metric_' + key);
+      if (el) todayState.metrics[key] = el.value;
+    });
+  }
+
+  save();
+  updateStreaks();
+  buildCalendar();
+  buildHistory();
+  showToast('DAY SAVED ✓');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function toggleHabit(el) {
+  el.classList.toggle('done');
+  const key = el.dataset.key;
+  todayState.habits[key] = el.classList.contains('done');
+  save();
+}
+
+function setStatus(block, status) {
+  if (block === 'learn') {
+    todayState.learnStatus = status;
+    document.getElementById('learnDoneBtn').classList.toggle('active', status === 'done');
+    document.getElementById('learnSkipBtn').classList.toggle('active', status === 'skip');
+  } else {
+    todayState.applyStatus = status;
+    document.getElementById('applyDoneBtn').classList.toggle('active', status === 'done');
+    document.getElementById('applySkipBtn').classList.toggle('active', status === 'skip');
+  }
+  save();
+}
+
+function updateMetrics() {
+  const topic = document.getElementById('topicSelect').value;
+  todayState.topic = topic;
+  const grid = document.getElementById('metricsGrid');
+
+  if (!topic || !METRICS[topic]) {
+    grid.innerHTML = '<div class="metric-item" style="grid-column:1/-1"><div class="metric-label">Select a topic above to see apply metrics</div></div>';
+    return;
+  }
+
+  const metrics = METRICS[topic];
+  grid.innerHTML = '';
+
+  metrics.forEach(([label, key]) => {
+    const div = document.createElement('div');
+    div.className = 'metric-item';
+    div.innerHTML = `<div class="metric-label">${label}</div><input type="number" class="metric-input" id="metric_${key}" placeholder="0" min="0" value="${todayState.metrics[key] || ''}">`;
+    grid.appendChild(div);
+  });
+}
+
+function restoreToday() {
+  // Habits
+  Object.keys(todayState.habits).forEach(key => {
+    if (todayState.habits[key]) {
+      const el = document.querySelector(`[data-key="${key}"]`);
+      if (el) el.classList.add('done');
+    }
+  });
+
+  // Status
+  if (todayState.learnStatus) setStatus('learn', todayState.learnStatus);
+  if (todayState.applyStatus) setStatus('apply', todayState.applyStatus);
+
+  // Inputs
+  if (todayState.learnTime) document.getElementById('learnTime').value = todayState.learnTime;
+  if (todayState.applyTime) document.getElementById('applyTime').value = todayState.applyTime;
+  if (todayState.learnNotes) document.getElementById('learnNotes').value = todayState.learnNotes;
+  if (todayState.applyNotes) document.getElementById('applyNotes').value = todayState.applyNotes;
+  if (todayState.bestWork) document.getElementById('bestWork').value = todayState.bestWork;
+
+  // Topic
+  if (todayState.topic) {
+    document.getElementById('topicSelect').value = todayState.topic;
+    updateMetrics();
+  }
+}
+
+function getDayStatus(dateKey) {
+  const log = allLogs[dateKey];
+  if (!log) return 'empty';
+  const learnDone = log.learnStatus === 'done';
+  const applyDone = log.applyStatus === 'done';
+  const habitCount = Object.values(log.habits || {}).filter(Boolean).length;
+  if (learnDone && applyDone && habitCount >= 4) return 'green';
+  if (learnDone || applyDone) return 'yellow';
+  if (log.learnStatus === 'skip' && log.applyStatus === 'skip') return 'red';
+  return 'yellow';
+}
+
+function buildCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+  const todayKey = getTodayKey();
+
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(START_DATE);
+    d.setDate(d.getDate() + i);
+    const key = getDateKey(d);
+    const status = getDayStatus(key);
+    const isToday = key === todayKey;
+    const isFuture = d > new Date();
+
+    const div = document.createElement('div');
+    div.className = 'cal-day';
+    if (!isFuture && status !== 'empty') div.classList.add(status);
+    if (isToday) div.classList.add('today');
+    if (isFuture) div.classList.add('future');
+    div.title = `Day ${i+1} — ${d.toDateString()}`;
+    grid.appendChild(div);
+  }
+
+  buildWeeklySummary();
+}
+
+function buildWeeklySummary() {
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const weekStart = new Date(today);
+  weekStart.setDate(today.getDate() - dayOfWeek);
+
+  let full = 0, partial = 0, missed = 0, total = 0;
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    if (d > today) break;
+    const key = getDateKey(d);
+    const status = getDayStatus(key);
+    total++;
+    if (status === 'green') full++;
+    else if (status === 'yellow') partial++;
+    else if (status === 'red') missed++;
+  }
+
+  document.getElementById('weekFull').textContent = full;
+  document.getElementById('weekPartial').textContent = partial;
+  document.getElementById('weekMissed').textContent = missed;
+  document.getElementById('weekScore').textContent = total > 0 ? Math.round((full / total) * 100) + '%' : '0%';
+}
+
+function updateStreaks() {
+  let current = 0, best = 0, temp = 0, total = 0;
+  const today = new Date();
+
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(START_DATE);
+    d.setDate(d.getDate() + i);
+    if (d > today) break;
+    const key = getDateKey(d);
+    const status = getDayStatus(key);
+    if (status === 'green') {
+      temp++;
+      total++;
+      if (temp > best) best = temp;
+    } else if (status !== 'empty') {
+      temp = 0;
+      if (status === 'yellow') total++;
+    } else {
+      temp = 0;
+    }
+  }
+
+  // Current streak — count backwards from today
+  current = 0;
+  for (let i = 59; i >= 0; i--) {
+    const d = new Date(START_DATE);
+    d.setDate(d.getDate() + i);
+    if (d > today) continue;
+    const key = getDateKey(d);
+    const status = getDayStatus(key);
+    if (status === 'green') current++;
+    else break;
+  }
+
+  document.getElementById('currentStreak').textContent = current;
+  document.getElementById('bestStreak').textContent = best;
+  document.getElementById('totalDays').textContent = total;
+}
+
+function buildHistory() {
+  const list = document.getElementById('historyList');
+  const keys = Object.keys(allLogs).sort().reverse();
+
+  if (keys.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:20px 0">No logs yet. Start on May 11th.</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  keys.forEach(key => {
+    const log = allLogs[key];
+    const d = new Date(key);
+    const dayNum = Math.floor((d - START_DATE) / 86400000) + 1;
+    const status = getDayStatus(key);
+    const statusLabel = status === 'green' ? 'FULL DAY' : status === 'yellow' ? 'PARTIAL' : status === 'red' ? 'MISSED' : 'LOGGED';
+    const statusClass = status === 'green' ? 'full' : status === 'yellow' ? 'partial' : 'missed';
+
+    const topicName = log.topic ? document.querySelector(`option[value="${log.topic}"]`)?.textContent || log.topic : 'No topic';
+
+    let metricsHTML = '';
+    if (log.topic && METRICS[log.topic]) {
+      METRICS[log.topic].forEach(([label, key2]) => {
+        if (log.metrics && log.metrics[key2]) {
+          metricsHTML += `<div class="log-metric"><strong>${log.metrics[key2]}</strong> ${label}</div>`;
+        }
+      });
+    }
+
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.innerHTML = `
+      <div class="log-header">
+        <div>
+          <div class="log-day">DAY ${dayNum > 0 ? dayNum : '—'}</div>
+          <div class="log-topic">${topicName} · ${d.toDateString()}</div>
+        </div>
+        <div class="log-status ${statusClass}">${statusLabel}</div>
+      </div>
+      ${metricsHTML ? `<div class="log-metrics">${metricsHTML}</div>` : ''}
+      ${log.bestWork ? `<div style="margin-top:8px; font-size:12px; color:var(--muted); font-style:italic; border-left:2px solid var(--red); padding-left:10px">"${log.bestWork.substring(0, 120)}${log.bestWork.length > 120 ? '...' : ''}"</div>` : ''}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['today','calendar','history','outreach'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+
+  if (name === 'calendar') { buildCalendar(); }
+  if (name === 'history') { buildHistory(); }
+  if (name === 'outreach') { renderOutreach(); }
+}
+
+// ── OUTREACH DATA ──
+const OR_KEY = 'shaurya_outreach_v1';
+const DM_KEY = 'shaurya_dms_v1';
+
+function getOrData() {
+  const d = localStorage.getItem(OR_KEY);
+  return d ? JSON.parse(d) : { entries: [], templates: {} };
+}
+
+function saveOrData(data) {
+  localStorage.setItem(OR_KEY, JSON.stringify(data));
+}
+
+function getDmData() {
+  const d = localStorage.getItem(DM_KEY);
+  return d ? JSON.parse(d) : { days: {} };
+}
+
+function saveDmData(data) {
+  localStorage.setItem(DM_KEY, JSON.stringify(data));
+}
+
+function todayDateStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function removeLastDM() {
+  const data = getDmData();
+  const today = todayDateStr();
+  if (!data.days[today] || data.days[today].length === 0) {
+    showToast('NO DMS TO REMOVE');
+    return;
+  }
+  data.days[today].pop();
+  saveDmData(data);
+  renderDMCounter();
+  showToast('DM REMOVED');
+}
+
+function logDM() {
+  const data = getDmData();
+  const today = todayDateStr();
+  if (!data.days[today]) data.days[today] = [];
+  const now = new Date();
+  data.days[today].push(now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
+  saveDmData(data);
+  renderDMCounter();
+  showToast('DM LOGGED ✓');
+}
+
+function getDmGoal() {
+  return parseInt(localStorage.getItem('shaurya_dm_goal') || '5', 10);
+}
+
+function updateDmGoal() {
+  const val = parseInt(document.getElementById('dmGoalInput').value, 10);
+  if (val > 0) {
+    localStorage.setItem('shaurya_dm_goal', val);
+    renderDMCounter();
+  }
+}
+
+function renderDMCounter() {
+  const data = getDmData();
+  const today = todayDateStr();
+  const todayDMs = data.days[today] || [];
+  const count = todayDMs.length;
+  const goal = getDmGoal();
+  const pct = Math.min((count / goal) * 100, 100);
+
+  // Sync goal input
+  const inp = document.getElementById('dmGoalInput');
+  if (inp) inp.value = goal;
+  const disp = document.getElementById('dmGoalDisplay');
+  if (disp) disp.textContent = goal;
+
+  document.getElementById('dmCountDisplay').innerHTML = `${count} <span>/ <span id="dmGoalDisplay">${goal}</span> today</span>`;
+
+  const bar = document.getElementById('dmProgressBar');
+  bar.style.width = pct + '%';
+  bar.className = 'dm-progress-bar' + (count >= goal ? ' hit' : '');
+
+  // Timestamps
+  const ts = document.getElementById('dmTimestamps');
+  ts.innerHTML = todayDMs.map(t => `<div class="dm-timestamp">${t}</div>`).join('');
+
+  // Streak
+  let streak = 0;
+  const startD = new Date(START_DATE);
+  const todayD = new Date();
+  for (let i = 0; i <= 60; i++) {
+    const d = new Date(startD);
+    d.setDate(startD.getDate() + i);
+    if (d > todayD) break;
+    const key = d.toISOString().split('T')[0];
+    const cnt = (data.days[key] || []).length;
+    if (cnt >= getDmGoal()) streak++;
+    else streak = 0;
+  }
+  document.getElementById('dmStreakNum').textContent = streak;
+}
+
+const STATUS_CYCLE = ['sent','opened','replied','call','closed','dead'];
+const STATUS_LABELS = { sent:'Sent', opened:'Opened', replied:'Replied', call:'Call Booked', closed:'Closed', dead:'Dead' };
+const STATUS_PILLS = { sent:'pill-sent', opened:'pill-opened', replied:'pill-replied', call:'pill-call', closed:'pill-closed', dead:'pill-dead' };
+
+function addOutreachEntry() {
+  const handle = document.getElementById('orHandle').value.trim();
+  const platform = document.getElementById('orPlatform').value;
+  if (!handle) { showToast('ENTER A HANDLE'); return; }
+
+  const data = getOrData();
+  const entry = {
+    id: Date.now(),
+    handle,
+    platform,
+    date: new Date().toLocaleDateString(),
+    status: 'sent'
+  };
+  data.entries.unshift(entry);
+  saveOrData(data);
+  document.getElementById('orHandle').value = '';
+  renderOutreachList();
+  updateConvStats();
+  showToast('ENTRY ADDED ✓');
+}
+
+function cycleStatus(id) {
+  const data = getOrData();
+  const entry = data.entries.find(e => e.id === id);
+  if (!entry) return;
+  const idx = STATUS_CYCLE.indexOf(entry.status);
+  entry.status = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+  saveOrData(data);
+  renderOutreachList();
+  updateConvStats();
+}
+
+function deleteEntry(id) {
+  const data = getOrData();
+  data.entries = data.entries.filter(e => e.id !== id);
+  saveOrData(data);
+  renderOutreachList();
+  updateConvStats();
+}
+
+function renderOutreachList() {
+  const data = getOrData();
+  const list = document.getElementById('outreachList');
+  if (!list) return;
+
+  if (data.entries.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:12px 0">No entries yet. Start logging your outreach.</div>';
+    return;
+  }
+
+  list.innerHTML = data.entries.map(e => `
+    <div class="outreach-entry status-${e.status}">
+      <div class="entry-left">
+        <div class="entry-handle">${e.handle}</div>
+        <div class="entry-meta">${e.platform} · ${e.date}</div>
+      </div>
+      <div class="entry-right">
+        <div class="status-pill ${STATUS_PILLS[e.status]}" onclick="cycleStatus(${e.id})">${STATUS_LABELS[e.status]}</div>
+        <button class="del-btn" onclick="deleteEntry(${e.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateConvStats() {
+  const data = getOrData();
+  const entries = data.entries;
+  const total = entries.length;
+  const replies = entries.filter(e => ['replied','call','closed'].includes(e.status)).length;
+  const calls = entries.filter(e => ['call','closed'].includes(e.status)).length;
+  const closed = entries.filter(e => e.status === 'closed').length;
+  const replyRate = total > 0 ? Math.round((replies / total) * 100) : 0;
+  const convRate = total > 0 ? Math.round((closed / total) * 100) : 0;
+
+  const s = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+  s('statTotal', total);
+  s('statReplies', replies);
+  s('statReplyRate', replyRate + '%');
+  s('statCalls', calls);
+  s('statClosed', closed);
+  s('statConvRate', convRate + '%');
+}
+
+function toggleTemplate(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function copyTemplate(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  // Save edited template
+  const data = getOrData();
+  data.templates = data.templates || {};
+  data.templates[id] = el.value;
+  saveOrData(data);
+
+  navigator.clipboard.writeText(el.value).then(() => {
+    showToast('COPIED ✓');
+  }).catch(() => {
+    el.select();
+    document.execCommand('copy');
+    showToast('COPIED ✓');
+  });
+}
+
+function loadTemplates() {
+  const data = getOrData();
+  if (!data.templates) return;
+  ['tpl1_text','tpl2_text','tpl3_text'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && data.templates[id]) el.value = data.templates[id];
+  });
+}
+
+function renderOutreach() {
+  renderDMCounter();
+  renderOutreachList();
+  updateConvStats();
+  loadTemplates();
+}
+
+function init() {
+  // Date display
+  const now = new Date();
+  document.getElementById('dateDisplay').textContent = now.toDateString();
+
+  // Day number
+  const dayNum = getDayNumber();
+  document.getElementById('dayNum').textContent = dayNum > 0 ? dayNum : '0';
+
+  // Pattern quote
+  const idx = Math.floor(Math.random() * PATTERNS.length);
+  document.getElementById('patternQuote').innerHTML = PATTERNS[idx];
+
+  // Load saved data
+  load();
+  updateStreaks();
+}
+
+init();
+</script>
+</body>
+</html>
